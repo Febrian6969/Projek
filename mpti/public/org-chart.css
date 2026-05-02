@@ -1,0 +1,151 @@
+/* Organizational Chart Styles for Desa Pripih */
+
+.org-chart {
+  max-width: 1200px;
+  margin: 0 auto;
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.org-node {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: white;
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+  transition: all 0.3s ease;
+  position: relative;
+  text-align: center;
+  min-width: 200px;
+}
+
+.org-node:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 35px rgba(16, 185, 129, 0.4);
+}
+
+.org-node .foto {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 0.75rem;
+  border: 4px solid rgba(255, 255, 255, 0.3);
+}
+
+.org-node .jabatan {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.org-node .nama {
+  font-size: 0.95rem;
+  font-weight: 600;
+  opacity: 0.95;
+}
+
+.org-node .deskripsi {
+  font-size: 0.8rem;
+  opacity: 0.85;
+  margin-top: 0.5rem;
+  line-height: 1.4;
+}
+
+.org-tree {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.tree-level {
+  display: flex;
+  gap: 2rem;
+  justify-content: center;
+  position: relative;
+  margin: 2rem 0;
+  flex-wrap: wrap;
+}
+
+.tree-level:not(:first-child)::before {
+  content: '';
+  position: absolute;
+  top: -2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  height: 2rem;
+  background: linear-gradient(to bottom, #10b981, #059669);
+}
+
+.tree-branch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.tree-branch:not(:first-child)::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2rem;
+  height: 2px;
+  background: linear-gradient(to right, #10b981, #059669);
+}
+
+.tree-branch .org-node {
+  margin-bottom: 1.5rem;
+}
+
+.root-node {
+  background: linear-gradient(135deg, #7c3aed, #6d28d9);
+  box-shadow: 0 12px 40px rgba(124, 58, 237, 0.4);
+  font-size: 1.05rem;
+  padding: 1.5rem 2rem;
+  min-width: 280px;
+}
+
+.root-node:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 50px rgba(124, 58, 237, 0.5);
+}
+
+@media (max-width: 768px) {
+  .tree-level {
+    flex-direction: column;
+    gap: 1.5rem;
+    align-items: center;
+  }
+  
+  .tree-level:not(:first-child)::before {
+    top: -1.5rem;
+    height: 1.5rem;
+  }
+  
+  .tree-branch:not(:first-child)::before {
+    width: 1rem;
+    height: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  
+  .org-node {
+    min-width: 280px;
+    padding: 1rem;
+  }
+}
+
+.empty-org {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: #6b7280;
+}
+
+.empty-org i {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+  opacity: 0.5;
+}

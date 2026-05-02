@@ -1,0 +1,103 @@
+<?php
+require_once __DIR__ . '/database/koneksi.php';
+
+/** @var \mysqli|null $conn */
+$conn = $GLOBALS['conn'] ?? null;
+if (!isset($conn) || !($conn instanceof mysqli)) {
+    die("Koneksi database tidak tersedia.");
+}
+
+echo "<h2>Database Connection Test</h2>";
+
+// Test koneksi
+if ($conn) {
+    echo "<p style='color: green;'>✅ Database connection successful!</p>";
+
+    // Coba buat database jika belum ada
+    $create_db = "CREATE DATABASE IF NOT EXISTS db_desa_pripih";
+    if (mysqli_query($conn, $create_db)) {
+        echo "<p style='color: green;'>✅ Database 'db_desa_pripih' created or already exists!</p>";
+    } else {
+        echo "<p style='color: red;'>❌ Failed to create database: " . mysqli_error($conn) . "</p>";
+    }
+
+    // Pilih database
+    if (mysqli_select_db($conn, "db_desa_pripih")) {
+        echo "<p style='color: green;'>✅ Database selected successfully!</p>";
+
+        // Baca dan eksekusi file SQL
+        $sql_file = __DIR__ . '/database/db_desa_pripih.sql';
+        if (file_exists($sql_file)) {
+            $sql = file_get_contents($sql_file);
+
+            // Split berdasarkan titik koma dan hapus komentar
+            $queries = [];
+            $lines = explode("\n", $sql);
+            $current_query = "";
+            $in_comment = false;
+
+            foreach ($lines as $line) {
+                $line = trim($line);
+
+                // Skip comments and empty lines
+                if (strpos($line, '--') === 0 || strpos($line, '#') === 0 || empty($line)) {
+                    continue;
+                }
+
+                // Handle multi-line comments
+                if (strpos($line, '/*') !== false) {
+                    $in_comment = true;
+                    continue;
+                }
+                if (strpos($line, '*/') !== false) {
+                    $in_comment = false;
+                    continue;
+                }
+                if ($in_comment) continue;
+
+                $current_query .= $line . " ";
+
+                if (substr($line, -1) === ';') {
+                    $queries[] = trim($current_query);
+                    $current_query = "";
+                }
+            }
+
+            $success_count = 0;
+            $error_count = 0;
+
+            foreach ($queries as $query) {
+                if (!empty(trim($query))) {
+                    if (mysqli_query($conn, $query)) {
+                        $success_count++;
+                    } else {
+                        $error_count++;
+                        echo "<p style='color: red;'>❌ Query failed: " . mysqli_error($conn) . "</p>";
+                        echo "<p style='color: gray;'>Query: " . substr($query, 0, 100) . "...</p>";
+                    }
+                }
+            }
+
+            echo "<h3>Import Results:</h3>";
+            echo "<p style='color: green;'>✅ Successful queries: $success_count</p>";
+            if ($error_count > 0) {
+                echo "<p style='color: red;'>❌ Failed queries: $error_count</p>";
+            } else {
+                echo "<p style='color: green;'>🎉 Database imported successfully!</p>";
+                echo "<p><a href='index.php' style='color: blue;'>Go to Website</a> | <a href='login.php' style='color: blue;'>Go to Admin Login</a></p>";
+            }
+
+        } else {
+            echo "<p style='color: red;'>❌ SQL file not found: $sql_file</p>";
+        }
+
+    } else {
+        echo "<p style='color: red;'>❌ Failed to select database: " . mysqli_error($conn) . "</p>";
+    }
+
+} else {
+    echo "<p style='color: red;'>❌ Database connection failed: " . mysqli_connect_error() . "</p>";
+}
+
+mysqli_close($conn);
+?>
